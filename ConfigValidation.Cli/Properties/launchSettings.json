@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "ConfigValidation.Cli": {
+      "commandName": "Project",
+      "commandLineArgs": " --xml \"C:\\Users\\User\\source\\repos\\ConfigValidation.Wpf\\TestData\\PPAppSrv.xml\" -v"
+    }
+  }
+}

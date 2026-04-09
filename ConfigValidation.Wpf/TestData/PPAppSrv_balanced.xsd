@@ -1,0 +1,125 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           elementFormDefault="unqualified"
+           attributeFormDefault="unqualified">
+
+	<!-- =========================
+       ROOT: configuration
+       - requires GlobalConfig
+       - allows any other sections (lax)
+       ========================= -->
+	<xs:element name="configuration">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="GlobalConfig" minOccurs="1" maxOccurs="1"/>
+
+				<!-- flexible: allow the rest of the document -->
+				<xs:any minOccurs="0" maxOccurs="unbounded" processContents="lax"/>
+			</xs:sequence>
+
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+
+	<!-- =========================
+       GlobalConfig (STRICT)
+       - Class required
+       - only Value elements afterwards
+       - Value must have Name
+       ========================= -->
+	<xs:element name="GlobalConfig">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Class" type="NonEmptyString" minOccurs="1" maxOccurs="1"/>
+				<xs:element ref="Value" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>
+
+			<xs:attribute name="RunSync" type="Enabled01Type" use="optional"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+
+	<!-- Value can appear in other places too (e.g. ContextValues) -->
+	<xs:element name="Value" type="ValueType"/>
+
+	<xs:complexType name="ValueType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Name" type="NonEmptyString" use="required"/>
+				<xs:anyAttribute processContents="lax"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<!-- =========================
+       EXAMPLE: HttpDispatcher (STRICT, no xs:any inside -> no UPA)
+       This is "exemplarisch": we show stricter validation for one real block.
+       ========================= -->
+	<xs:element name="HttpDispatcher" type="HttpDispatcherType"/>
+
+	<xs:complexType name="HttpDispatcherType">
+		<xs:sequence>
+			<xs:element name="LicenseKey" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="Class" type="NonEmptyString" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="Port" type="PortType" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="RootDir" type="NonEmptyString" minOccurs="1" maxOccurs="1"/>
+		</xs:sequence>
+
+		<xs:anyAttribute processContents="lax"/>
+	</xs:complexType>
+
+	<!-- =========================
+       EXAMPLE: TaskControl (STRICT, minimal)
+       Note: no xs:any inside -> no UPA.
+       ========================= -->
+	<xs:element name="TaskControl" type="TaskControlType"/>
+
+	<xs:complexType name="TaskControlType">
+		<xs:sequence>
+			<xs:element name="Class" type="NonEmptyString" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="StyleSheet" type="xs:string" minOccurs="0" maxOccurs="1"/>
+		</xs:sequence>
+
+		<xs:attribute name="Name" type="NonEmptyString" use="required"/>
+		<xs:attribute name="Enabled" type="BoolOr01Type" use="optional"/>
+		<xs:anyAttribute processContents="lax"/>
+	</xs:complexType>
+
+	<!-- =========================
+       Simple Types
+       ========================= -->
+	<xs:simpleType name="NonEmptyString">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Enabled01Type">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="0"/>
+			<xs:enumeration value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!-- Accept 0/1 and true/false (any common casing) -->
+	<xs:simpleType name="BoolOr01Type">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="0"/>
+			<xs:enumeration value="1"/>
+			<xs:enumeration value="true"/>
+			<xs:enumeration value="false"/>
+			<xs:enumeration value="True"/>
+			<xs:enumeration value="False"/>
+			<xs:enumeration value="TRUE"/>
+			<xs:enumeration value="FALSE"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="PortType">
+		<xs:restriction base="xs:int">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="65535"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+</xs:schema>

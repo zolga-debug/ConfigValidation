@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<configuration>
+	<GlobalConfig RunSync="1">
+		<Class>Quazar.AppTask.GlobalConfig; Quazar.AppTask</Class>
+		<Value Name="WorkDir">C:\PerfectShowWork\</Value>
+		<Value Name="ConfigDir">#cfg("WorkDir")Config\</Value>
+		<Value Name="TempDir">#cfg("WorkDir")Temp\</Value>
+		<Value Name="LogDir">#cfg("WorkDir")Log\</Value>
+		<Value Name="DBConfig">#cfg("ConfigDir")DAL.DataAccess_v48.config</Value>
+		<Value Name="DBDataSource">dioptis-admin</Value>
+		<Value Name="LogLevel">9</Value>
+		<Value Name="LogFileSize">10000000</Value>
+		<Value Name="LogFile">AppSrv.log</Value>
+		<Value Name="LogZipCount">10</Value>
+		<Value Name="AzureConnectionString"/>
+		<Value Name="LancomServerHost">localhost</Value>
+
+	</GlobalConfig>
+	<HttpDispatcher>
+		<LicenseKey/>
+		<Class>Quazar.AppTask.HttpDispatcherTask;Quazar.AppTask</Class>
+		<Port>6500</Port>
+		<RootDir>c:\PerfectShowWork\DioptisAppServer\www</RootDir>
+	</HttpDispatcher>
+	<TaskControl Name="TaskControl" Enabled="1">
+		<Class>Quazar.AppTask.TaskControl;Quazar.AppTask</Class>
+		<StyleSheet>taskControl.xsl</StyleSheet>
+	</TaskControl>
+	<contentmonitor Enabled="1" Name="contentmonitor">
+		<LicenseKey/>
+		<Class>PPContentMonitor.PPContentMonitorTask;PPContentMonitor</Class>
+		<WorkDir>#cfg("WorkDir")</WorkDir>
+		<LogFile SwapSize='#cfg("LogFileSize")' MaxBackupFiles='#cfg("LogZipCount")' Encoding="iso-8859-1" LogLevel='11'>#cfg("LogDir")#cfg("LogFile")</LogFile>
+		<DeleteTempFolders>false</DeleteTempFolders>
+		<ThreadPoolSize>50</ThreadPoolSize>
+		<ContentMonitorWhiteList>*.swf;*.wmv</ContentMonitorWhiteList>
+		<NextCheckInMinutes>5</NextCheckInMinutes>
+		<DoPing>True</DoPing>
+		<DownloadContent>False</DownloadContent>
+		<CheckDeliveryContent>false</CheckDeliveryContent>
+		<WaitForContentCheck>15</WaitForContentCheck>
+		<DBConfigFile>#cfg("DBConfig")</DBConfigFile>
+		<DBDataSourceName>#cfg("DBDataSource")</DBDataSourceName>
+		<ContentCheckInMinutes>FALSE</ContentCheckInMinutes>
+		<NextContentCheckInHours>24</NextContentCheckInHours>
+		<CheckDeliveryContentAsync>FALSE</CheckDeliveryContentAsync>
+		<pingTimeout>2000</pingTimeout>
+		<CategoryItemKey>7</CategoryItemKey>
+		<LancomTaskURL>http://localhost:6500/lancom</LancomTaskURL>
+	</contentmonitor>
+	<tm Enabled="1" Name="tm">
+		<LicenseKey/>
+		<Class>PPUpServer.PPUpServerTask;PPUpServer</Class>
+		<LogFile SwapSize="10000000" MaxBackupFiles="#cfg(&quot;LogZipCount&quot;)" Encoding="iso-8859-1" LogLevel='#cfg("LogLevel")'>#cfg("LogDir")#cfg("LogFile")</LogFile>
+		<DBConfigFile>#cfg("DBConfig")</DBConfigFile>
+		<DBDataSourceName>#cfg("DBDataSource")</DBDataSourceName>
+		<DeleteFinishFolders>false</DeleteFinishFolders>
+		<DeleteErrorFolders>false</DeleteErrorFolders>
+		<TimeForNextCheck>2</TimeForNextCheck>
+		<TimeForNextRetry>5</TimeForNextRetry>
+		<TimeForTaskRefresh>1000</TimeForTaskRefresh>
+		<ContentLocation>#cfg("WorkDir")</ContentLocation>
+		<UploadTools>
+			<tool name="ftp" exe="rep.exe" param="%CONTENTDIR% %TransportProtocol%://%TransportHost%:%TransportPort% -s -u tmp -oacm -rtxt -resume -ecf %WebConsoleProtocol%://%WebConsoleHost%:%WebConsolePort%/filecache.xml">
+			</tool>
+			<tool name="lancom" exe="c:\PerfectShowWork\LancomUpload\LancomUpload.exe" param="%LabelId% %CONTENTDIR% http://%LancomServer%:8001/service">
+				<param name="lt" value="%LayoutType%" quotes="false"/>
+			</tool>
+			<tool name="webasm" exe="c:\PerfectShowWork\QDioptisCon\QDioptisCon.exe" param="-host %WebAsmServer%">
+				<param name="id" value="%ChannelId%" quotes="false"/>
+				<param name="post" value="%Datafile%" quotes="true"/>
+				<param name="ll" value="%Loglevel%" quotes="true"/>
+				<param name="l" value="%Logfile%" quotes="true"/>
+			</tool>
+		</UploadTools>
+		<ThreadPoolSize>50</ThreadPoolSize>
+		<NumberOfUploadRetries>5</NumberOfUploadRetries>
+		<UseContentMonitor>False</UseContentMonitor>
+		<UseHealthLog>FALSE</UseHealthLog>
+		<XmlDebug>FALSE</XmlDebug>
+		<XmlLogFolder>#cfg("LogDir")UpServerXml\</XmlLogFolder>
+		<MaxHealthLogAge>15</MaxHealthLogAge>
+		<HttpDispatcherConnection>http://localhost:6500/</HttpDispatcherConnection>
+		<UsePowerManAppointments>FALSE</UsePowerManAppointments>
+		<RepTimeOut>01:00:00</RepTimeOut>
+		<NotifyContentMonitor>FALSE</NotifyContentMonitor>
+		<RestartRep>FALSE</RestartRep>
+		<UpdateHealthState>FALSE</UpdateHealthState>
+		<ContentMonitorUrl>localhost:6500/contentmonitor</ContentMonitorUrl>
+		<LancomServerHost>localhost</LancomServerHost>
+		<LancomLayout>Default</LancomLayout>
+		<WebAsmServerUrl>https://dioptis-admin.q.local:5443</WebAsmServerUrl>
+	</tm>
+	<scheduler Enabled="1" Name="scheduler">
+		<LicenseKey/>
+		<Class>PPScheduler.PPSchedulerTask;PPScheduler</Class>
+		<LogFile SwapSize="10000000" MaxBackupFiles="#cfg(&quot;LogZipCount&quot;)" Encoding="iso-8859-1" LogLevel="9">#cfg("LogDir")#cfg("LogFile")</LogFile>
+		<DBConfigFile>#cfg("DBConfig")</DBConfigFile>
+		<DBDataSourceName>#cfg("DBDataSource")</DBDataSourceName>
+		<WorkDir>#cfg("WorkDir")</WorkDir>
+		<ContentUploadDir>#cfg("WorkDir")ContentUploadDir</ContentUploadDir>
+		<CreateNowAndForeverContent>FALSE</CreateNowAndForeverContent>
+		<TimeMode>Exact</TimeMode>
+		<TimeModeGroupCount>3</TimeModeGroupCount>
+		<UseDayBreak>TRUE</UseDayBreak>
+		<OverViewDisplayDeliverSelection1Content>FALSE</OverViewDisplayDeliverSelection1Content>
+		<DefaultContentType>CMD</DefaultContentType>
+		<DataFilename>data.xml</DataFilename>
+		<DataXMLRoot>datalist</DataXMLRoot>
+		<StationCategoryItemID>3</StationCategoryItemID>
+	</scheduler>
+	<sparkasse Enabled="1" Name="importVMP5">
+		<LicenseKey/>
+		<Class>PPSparkasse.PPPisaImportTask;PPSparkasse</Class>
+		<LogFile SwapSize="10000000" MaxBackupFiles="#cfg(&quot;LogZipCount&quot;)" Encoding="iso-8859-1" LogLevel="9">#cfg("LogDir")#cfg("LogFile")</LogFile>
+		<WorkDir>#cfg("WorkDir")</WorkDir>
+		<DataSourceName>#cfg("DBDataSource")</DataSourceName>
+		<DataAccessConfigFile>#cfg("DBConfig")</DataAccessConfigFile>
+		<InputFolder>#cfg("WorkDir")Import</InputFolder>
+		<FileMask>Raumdaten*.xml</FileMask>
+		<PollTimeoutSec>2</PollTimeoutSec>
+		<FileTimeoutSec>2</FileTimeoutSec>
+		<MaxResources>30</MaxResources>
+		<CreateRecources>false</CreateRecources>
+		<!--true|false-->
+		<TransformMode>NoVNr</TransformMode>
+		<!--Default|NoVNr-->
+		<UseScheduler>false</UseScheduler>
+		<SchedulerUrl>localhost:6500/scheduler</SchedulerUrl>
+		<ForecastImportTimeSpan>3</ForecastImportTimeSpan>
+		<ForecastProcessingTimeSpan>3</ForecastProcessingTimeSpan>
+		<CustomerName>Stine</CustomerName>
+		<ImportArchiveFolder KeepImportArchiveDays="5">#cfg("WorkDir")Archive</ImportArchiveFolder>
+		<ReadOnlyMode>false</ReadOnlyMode>
+		<ImportFormat>Stine</ImportFormat>
+		<FixUTF16LEEncodingDoubleBom>true</FixUTF16LEEncodingDoubleBom>
+		<RoomQueryId>Description1</RoomQueryId>
+		<!-- KeepImportArchiveDays: -1: keep all, 0: keep only last, N>0: days-->
+	</sparkasse>
+	<sparkasse Enabled="1" Name="importMIT">
+		<LicenseKey/>
+		<Class>PPSparkasse.PPPisaImportTask;PPSparkasse</Class>
+		<LogFile SwapSize="10000000" MaxBackupFiles="#cfg(&quot;LogZipCount&quot;)" Encoding="iso-8859-1" LogLevel="9">#cfg("LogDir")#cfg("LogFile")</LogFile>
+		<WorkDir>#cfg("WorkDir")</WorkDir>
+		<DataSourceName>#cfg("DBDataSource")</DataSourceName>
+		<DataAccessConfigFile>#cfg("DBConfig")</DataAccessConfigFile>
+		<InputFolder>#cfg("WorkDir")Import</InputFolder>
+		<FileMask>Schedules*.xml</FileMask>
+		<PollTimeoutSec>2</PollTimeoutSec>
+		<FileTimeoutSec>2</FileTimeoutSec>
+		<MaxResources>30</MaxResources>
+		<CreateRecources>false</CreateRecources>
+		<!--true|false-->
+		<TransformMode>NoVNr</TransformMode>
+		<!--Default|NoVNr-->
+		<UseScheduler>false</UseScheduler>
+		<SchedulerUrl>localhost:6500/scheduler</SchedulerUrl>
+		<ForecastImportTimeSpan>3</ForecastImportTimeSpan>
+		<ForecastProcessingTimeSpan>3</ForecastProcessingTimeSpan>
+		<CustomerName>Mittelweg</CustomerName>
+		<ImportArchiveFolder KeepImportArchiveDays="5">#cfg("WorkDir")Archive</ImportArchiveFolder>
+		<ReadOnlyMode>false</ReadOnlyMode>
+		<ImportFormat>Sparkasse</ImportFormat>
+		<FixUTF16LEEncodingDoubleBom>false</FixUTF16LEEncodingDoubleBom>
+		<RoomQueryId>Name</RoomQueryId>
+		<!-- KeepImportArchiveDays: -1: keep all, 0: keep only last, N>0: days-->
+	</sparkasse>
+	<lancom Enabled="1" Name="lancom">
+		<LicenseKey/>
+		<Class>PPLancom.PPLancomTask;PPLancom</Class>
+		<LogFile SwapSize='#cfg("LogFileSize")' MaxBackupFiles='#cfg("LogZipCount")' Encoding="iso-8859-1" LogLevel='11'>#cfg("LogDir")#cfg("LogFile")</LogFile>
+		<WorkDir>#cfg("WorkDir")</WorkDir>
+		<DBDataSourceName>#cfg("DBDataSource")</DBDataSourceName>
+		<DBConfigFile>#cfg("DBConfig")</DBConfigFile>
+		<LancomServerHost>#cfg("LancomServerHost")</LancomServerHost>
+		<LancomServerUrl>http://%HOST%:8001/service</LancomServerUrl>
+		<CategoryItemKey/>
+		<XmlDataSource>data.xml</XmlDataSource>
+		<LancomConfigPath>Resources</LancomConfigPath>
+	</lancom>
+	<!-- recommended execution intervall: daily, once at 01:00:00 -->
+	<!-- delete all DeliveryLogs with no Price and older than X Days -->
+	<!-- delete all HealthLogs where older than X Days -->
+	<TimerDeleteAgedDeliveryLogs Name="PerfectShowCleanUpDB" Enabled="1">
+		<LicenseKey/>
+		<Class>Quazar.AppTask.PollTimer;Quazar.AppTask</Class>
+		<LogFile SwapSize="10MB">#cfg("LogDir")CleanUpTask.log</LogFile>
+		<LogMessage>PerfectShow Agent: CleanUp DB</LogMessage>
+		<Interval>1.00:00:00</Interval>
+		<!-- { d | d.hh:mm[:ss[.ff]] | hh:mm[:ss[.ff]] } -->
+		<StartTime>01:00:00</StartTime>
+		<SubTasks>
+			<SubTask Name="DeleteAgedHealthLogs" Enabled="1">
+				<Class>Quazar.AppTask.DBCommand;Quazar.AppTask</Class>
+				<LogMessage>Delete aged HealthLogs</LogMessage>
+				<DBConfigFile>#cfg("DBConfig")</DBConfigFile>
+				<DBDataSource>#cfg("DBDataSource")</DBDataSource>
+				<DBCommand>CleanUpHealthLogs</DBCommand>
+				<OnlyShowMappingValues>0</OnlyShowMappingValues>
+				<ParameterMappings>
+					<ParameterMapping>
+						<Parameter Name="DaysAged">30</Parameter>
+					</ParameterMapping>
+				</ParameterMappings>
+			</SubTask>
+		</SubTasks>
+	</TimerDeleteAgedDeliveryLogs>
+	<cleanup Name="CleanUpTask" Enabled="1">
+		<LicenseKey/>
+		<Class>PPCleanUp.PPCleanUpTask;PPCleanUp</Class>
+		<LogFile LogLevel="1" Encoding="iso-8859-1" MaxBackupFiles="#cfg(&quot;LogZipCount&quot;)" SwapSize="10000000">#cfg("LogDir")#cfg("LogFile")</LogFile>
+		<DBConfigFile>#cfg("DBConfig")</DBConfigFile>
+		<DBDataSourceName>#cfg("DBDataSource")</DBDataSourceName>
+		<WorkFolder>#cfg("WorkDir")</WorkFolder>
+		<cleanupmap>
+			<item OlderThan="30" Type="Schedules"/>
+			<item Name="Cleanup Deliveries" Type="Deliverys" ShrinkOlderThan="" Shrink="FALSE" Delete="14" FolderPattern="SHD"/>
+			<item Name="Cleanup Temp Folder" Type="Folder" Delete="7" FolderPattern="SHD" OnlyDeleteWhenFinish="FALSE"/>
+		</cleanupmap>
+		<ExecutionTime>03:00:00</ExecutionTime>
+		<RebuildIndexes>FALSE</RebuildIndexes>
+	</cleanup>
+	<stationcmdprovider Enabled="1" Name="stationcmdprovider">
+		<LicenseKey/>
+		<Class>PPStationCmdProvider.PPStationCmdProviderTask;PPStationCmdProvider</Class>
+		<LogFile SwapSize='#cfg("LogFileSize")' MaxBackupFiles='#cfg("LogZipCount")' Encoding="iso-8859-1" LogLevel='#cfg("LogLevel")'>#cfg("LogDir")#cfg("LogFile")</LogFile>
+		<DBConfigFile>#cfg("DBConfig")</DBConfigFile>
+		<DBDataSourceName>#cfg("DBDataSource")</DBDataSourceName>
+		<WorkFolder>#cfg("WorkDir")</WorkFolder>
+		<PingTimeout>10</PingTimeout>
+	</stationcmdprovider>
+	<thumbfactory Enabled="1" Name="thumbfactory">
+		<LicenseKey/>
+		<Class>PPThumbFactory.PPThumbFactoryTask;PPThumbFactory</Class>
+		<LogFile SwapSize='#cfg("LogFileSize")' MaxBackupFiles='#cfg("LogZipCount")' Encoding="iso-8859-1" LogLevel='#cfg("LogLevel")'>#cfg("LogDir")#cfg("LogFile")</LogFile>
+		<WorkDir>#cfg("WorkDir")</WorkDir>
+		<FontSize>24</FontSize>
+		<AzureConnectionString>#cfg("AzureConnectionString")</AzureConnectionString>
+		<MovieThumbTime>3</MovieThumbTime>
+		<LocalTempDir>#cfg("WorkDir")Temp</LocalTempDir>
+		<LocalStorageDir>#cfg("WorkDir")MediaStorage</LocalStorageDir>
+		<LocalThumbDir>#cfg("WorkDir")ThumbDir</LocalThumbDir>
+		<StorageLocation>local</StorageLocation>
+		<ThumbLocation>local</ThumbLocation>
+		<ThumbWidth>128</ThumbWidth>
+		<ThumbHeight>128</ThumbHeight>
+	</thumbfactory>
+	<TaskException ExceptionHandler="1" Enabled="1">
+		<Class>Quazar.AppTask.TaskExceptionHandler;Quazar.AppTask</Class>
+		<ContextValues>
+			<Value Name="TaskName">#extaskname()</Value>
+		</ContextValues>
+		<SubTasks>
+			<SubTask name="DumpExceptionInfo" Enabled="1">
+				<Class>Quazar.AppTask.FileWriter;Quazar.AppTask</Class>
+				<ContextValues>
+					<Value Name="..\DumpFile">#tempfile(#cfg("LogDir"), "err_"#ctx("..\TaskName"), "log")</Value>
+				</ContextValues>
+				<FullFileName>#ctx("..\DumpFile")</FullFileName>
+				<Content>#@template(#cfg("ConfigDir")"TaskErrorDump.txt")</Content>
+			</SubTask>
+			<SubTask name="SendMail" Enabled="0">
+				<Class>Quazar.AppTask.SendMail;Quazar.AppTask</Class>
+				<Sender email='noreplay@quazar.de' displayname='Quazar'/>
+				<Recipients>
+					<Recipient email='rrose@quazar.de' displayname='Admin'/>
+				</Recipients>
+				<SmtpHost>mail.quazar.de</SmtpHost>
+				<SmtpPort>25</SmtpPort>
+				<Subject>Error in PerfectShow PPAppSrv: Task #extaskname() stopped</Subject>
+				<Body>#@template(#cfg("ConfigDir")"TaskErrorMail.txt")</Body>
+				<SmtpUser/>
+				<SmtpPwd/>
+			</SubTask>
+		</SubTasks>
+	</TaskException>
+</configuration>
+
